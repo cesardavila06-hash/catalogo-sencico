@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro SENCICO · Agua y saneamiento</title>
+<meta name="description" content="Hojea el catálogo de carreras técnicas de SENCICO en agua potable y saneamiento como un libro interactivo.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14275c">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* VOICE: sobrio, táctil; un folleto impreso sobre una mesa de trabajo.
+   IDEA: el brochure A5 real, hojeable, con hojas que se doblan al pasar.
+   PICTURE: el libro abierto al centro, con sombra sobre una superficie azul SENCICO.
+   COLOUR and TYPE: azul #213B81 de fondo, blanco del papel, rojo #E4032E en el acento; Montserrat.
+   LAYOUT: barra superior mínima, libro, barra de control inferior y bandeja de miniaturas. */
+:root{--navy:#213B81;--deep:#14275c;--red:#E4032E;--cyan:#0098CE;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 Montserrat,system-ui,sans-serif;color:#fff;overflow:hidden;
+ background:radial-gradient(90% 70% at 50% 45%,#2b4ca0 0%,var(--navy) 40%,var(--deep) 100%);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-font-smoothing:antialiased;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7fd6f5;outline-offset:3px;border-radius:8px}
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px)}
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.1);min-height:44px}
+.back:hover{background:rgba(255,255,255,.18)}
+.top h1{font-size:15px;font-weight:700;margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .wa{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--red);text-decoration:none;font-weight:800;font-size:14px;padding:10px 16px;border-radius:999px;min-height:44px}
+.stage{position:relative;display:grid;place-items:center;padding:6px max(3vw,10px) 10px}
+.bookwrap{position:absolute;inset:6px max(3vw,10px) 28px;display:grid;place-items:center;overflow:visible}
+#book{filter:drop-shadow(0 24px 40px rgba(0,0,0,.4))}
+.bookwrap>div{transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.page{background:#fff;overflow:hidden}
+.page img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.page .shade{position:absolute;inset:0;pointer-events:none}
+.page.--left .shade{background:linear-gradient(to left,rgba(0,0,0,.16),rgba(0,0,0,0) 7%)}
+.page.--right .shade{background:linear-gradient(to right,rgba(0,0,0,.16),rgba(0,0,0,0) 7%)}
+.page.blank{background:var(--navy);display:grid;place-items:center}
+.blank-in{display:grid;place-items:center;gap:14px;text-align:center;padding:20px;height:100%}
+.blank-in img{width:44%;height:auto;object-fit:contain;background:#fff;border-radius:10px;padding:8px 12px}
+.blank-in p{margin:0;font-size:clamp(10px,1.4vw,15px);font-weight:600;color:#cfdaf5}
+.lk{position:absolute;left:14%;width:66%;height:7.5%;border-radius:10px;z-index:3}
+.lk:hover{background:rgba(255,255,255,.12);outline:2px solid rgba(255,255,255,.55)}
+/* loader */
+.load{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;font-weight:700;transition:opacity .4s}
+.load.done{opacity:0;pointer-events:none}
+.bar{width:min(260px,60vw);height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+/* side arrows */
+.side{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);display:grid;place-items:center;z-index:5;backdrop-filter:blur(6px);transition:background .2s,opacity .3s}
+.side:hover{background:rgba(255,255,255,.26)}
+.side:disabled{opacity:0;pointer-events:none}
+.side.l{left:max(2vw,8px)}.side.r{right:max(2vw,8px)}
+/* controls */
+.ctl{display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px 14px;flex-wrap:wrap}
+.ib{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.ib:hover{background:rgba(255,255,255,.22)}
+.ib[aria-pressed=true]{background:#fff;color:var(--navy)}
+.cnt{min-width:118px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sep{width:1px;height:26px;background:rgba(255,255,255,.25);margin:0 4px}
+/* thumbnails tray */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,22,58,.94);backdrop-filter:blur(10px);padding:16px max(3vw,14px) calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.3,.7,.2,1);box-shadow:0 -14px 40px rgba(0,0,0,.35)}
+.tray.open{transform:none}
+.tray header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700}
+.thumbs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.th{flex:none;scroll-snap-align:start;border:0;background:none;padding:0;text-align:center;font-size:12px;font-weight:700;color:#cfdaf5}
+.th span{display:flex;gap:0;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35);outline:3px solid transparent;margin-bottom:6px;background:#fff}
+.th img{height:96px;width:auto;display:block}
+.th .bk{width:68px;height:96px;background:var(--navy)}
+.th[aria-current=true] span{outline-color:var(--red)}
+.hm{display:none}
+.hint{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:12.5px;opacity:.75;white-space:nowrap;transition:opacity .5s;pointer-events:none}
+@media(max-width:700px){.top h1{display:none}.top .wa span{display:none}.side{display:none}.cnt{min-width:88px;font-size:14px}.sep,#first,#fs{display:none}.ctl{gap:6px;flex-wrap:nowrap}.ib{width:44px;height:44px}.hd{display:none}.hm{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="back" href="./" aria-label="Volver al catálogo interactivo"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M11 6l-6 6 6 6"/></svg>Catálogo 3D</a>
+ <h1>Carreras profesionales técnicas · Sector agua potable y saneamiento</h1>
+ <a class="wa" href="https://api.whatsapp.com/send/?phone=51980120472&text&type=phone_number&app_absent=0" rel="noopener" aria-label="Escribir por WhatsApp al +51 980 120 472"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg><span>WhatsApp</span></a>
+</header>
+
+<main class="stage" id="stage">
+ <div class="bookwrap" id="wrap"><div id="shift"><div id="book" aria-label="Catálogo SENCICO en formato libro" role="region"></div></div></div>
+ <div class="load" id="load"><span id="loadt">Preparando el libro…</span><div class="bar"><i id="loadb"></i></div></div>
+ <button class="side l" id="sl" aria-label="Página anterior"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+ <button class="side r" id="sr" aria-label="Página siguiente"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+ <span class="hint" id="hint"><span class="hd">Arrastra la esquina de la hoja o usa las flechas para pasar página</span><span class="hm">Desliza o toca el borde de la hoja</span></span>
+</main>
+
+<nav class="ctl" aria-label="Controles del libro">
+ <button class="ib" id="first" aria-label="Ir a la portada"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M18 5l-7 7 7 7M7 5v14"/></svg></button>
+ <button class="ib" id="prev" aria-label="Página anterior"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+ <span class="cnt" id="cnt" aria-live="polite">Portada</span>
+ <button class="ib" id="next" aria-label="Página siguiente"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+ <span class="sep"></span>
+ <button class="ib" id="grid" aria-label="Ver todas las páginas" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+ <button class="ib" id="snd" aria-label="Sonido de página" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></g></svg></button>
+ <button class="ib" id="fs" aria-label="Pantalla completa"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+
+<aside class="tray" id="tray" aria-label="Todas las páginas" aria-hidden="true">
+ <header><span>Todas las páginas</span><button class="ib" id="close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="thumbs" id="thumbs"></div>
+</aside>
+
+<script src="vendor/page-flip-2.0.7.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+// Orden del libro: 13 páginas del folleto + 1 hoja interior en blanco para que la contraportada cierre sola.
+const SEQ=[1,2,3,4,5,6,7,8,9,10,11,12,'blank',13];
+const SRC=n=>`libro/p-${pad(n)}.jpg`, TH=n=>`libro/t-${pad(n)}.jpg`;
+const N=SEQ.length;
+// Enlaces activos sobre la contraportada (porcentajes de la página)
+const LINKS=[[26.5,'https://www.tiktok.com/@sencico.escuela','TikTok'],[36,'https://www.instagram.com/sencico.escuela/','Instagram'],[45.5,'https://api.whatsapp.com/send/?phone=51980120472&text&type=phone_number&app_absent=0','WhatsApp +51 980 120 472'],[54.8,'https://www.facebook.com/people/Sencicoescuela/61595833090329/','Facebook'],[64.3,'https://escuela.sencico.gob.pe/','Web escuela.sencico.gob.pe']];
+
+const book=$('#book');
+book.innerHTML=SEQ.map((n,i)=>{
+ const hard=(i===0||i===N-1)?' data-density="hard"':'';
+ if(n==='blank')return `<div class="page blank"${hard}><div class="blank-in"><img src="img/logo-sencico.png" alt="SENCICO"><p>Inicio marzo 2027</p></div><div class="shade"></div></div>`;
+ const lk=n===13?LINKS.map(l=>`<a class="lk" style="top:${l[0]}%" href="${l[1]}" rel="noopener" aria-label="${l[2]}"></a>`).join(''):'';
+ return `<div class="page"${hard}><img src="${SRC(n)}" alt="Página ${n} del catálogo SENCICO" draggable="false">${lk}<div class="shade"></div></div>`}).join('');
+
+// precarga con progreso real
+const imgs=[...book.querySelectorAll('img')];let done=0;
+const tick=()=>{done++;$('#loadb').style.width=(done/imgs.length*100)+'%';$('#loadt').textContent=`Preparando el libro… ${done} de ${imgs.length}`;if(done===imgs.length)start()};
+imgs.forEach(im=>im.complete?setTimeout(tick):(im.onload=im.onerror=tick));
+
+// sonido de hoja (sintetizado, sin archivos)
+let ac=null,sound=true;try{sound=localStorage.getItem('libro-snd')!=='0'}catch(e){}
+function swish(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const d=.38,b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);
+ for(let i=0;i<x.length;i++){const t=i/x.length;x[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*t),2)*(1-t*.5)}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+ f.type='bandpass';f.frequency.setValueAtTime(2600,ac.currentTime);f.frequency.exponentialRampToValueAtTime(900,ac.currentTime+d);f.Q.value=.7;
+ g.gain.value=.22;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const setSnd=()=>{$('#snd').setAttribute('aria-pressed',sound);$('#wave').style.opacity=sound?1:0};setSnd();
+$('#snd').onclick=()=>{sound=!sound;setSnd();try{localStorage.setItem('libro-snd',sound?'1':'0')}catch(e){}};
+
+let pf=null;
+function start(){
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ pf=new St.PageFlip(book,{width:583,height:827,size:'stretch',minWidth:260,maxWidth:1000,minHeight:368,maxHeight:1414,
+  showCover:true,usePortrait:true,maxShadowOpacity:.45,flippingTime:rm?1:850,mobileScrollSupport:false,autoSize:true,drawShadow:true,clickEventForward:true,swipeDistance:24});
+ pf.loadFromHTML(book.querySelectorAll('.page'));
+ fit();
+ pf.on('flip',e=>{swish();update(e.data)});
+ pf.on('changeOrientation',()=>update(pf.getCurrentPageIndex()));
+ const h=parseInt((location.hash.match(/^#pagina-(\d+)$/)||[])[1]);
+ if(h){const i=SEQ.indexOf(h);if(i>0)pf.turnToPage(i)}
+ update(pf.getCurrentPageIndex());
+ $('#load').classList.add('done');
+ setTimeout(()=>$('#hint').style.opacity=0,5000);
+}
+// el libro siempre cabe en el espacio disponible
+function fit(){const w=$('#wrap'),W=w.clientWidth,H=w.clientHeight,r=827/583;
+ const two=W>700,pw=Math.min(two?W/2:W,H/r);book.style.width=Math.floor(two?pw*2:pw)+'px';book.style.height=Math.floor(pw*r)+'px';if(pf)pf.update()}
+const ro=new ResizeObserver(()=>fit());ro.observe($('#wrap'));
+
+const label=n=>n==='blank'?'—':n===1?'Portada':n===13?'Contraportada':'p. '+n;
+function update(i){if(!pf)return;const land=pf.getOrientation()==='landscape';
+ let txt;
+ if(!land||i===0||i===N-1)txt=label(SEQ[i]);
+ else{const a=i%2?i:i-1,b=a+1;txt=[SEQ[a],SEQ[b]].filter(n=>n!=='blank').map(n=>n===13?'Contraportada':n).join('–');txt=/^\d/.test(txt)?'Págs. '+txt:txt}
+ $('#cnt').textContent=txt;
+ $('#shift').style.transform=land&&i===0?'translateX(-25%)':land&&i>=N-1?'translateX(25%)':'none';
+ const atStart=i===0;
+ ['#prev','#sl','#first'].forEach(s=>$(s).disabled=atStart);['#next','#sr'].forEach(s=>$(s).disabled=i>=N-1);
+ const real=SEQ[i]==='blank'?SEQ[i-1]:SEQ[i];
+ const hash='#pagina-'+real;if(i===0)history.replaceState(null,'',location.pathname+location.search);else if(location.hash!==hash)history.replaceState(null,'',hash);
+ document.querySelectorAll('.th').forEach(t=>{const ix=+t.dataset.i;t.setAttribute('aria-current',land?(ix===i||(i%2&&ix===i+1)||(!(i%2)&&i&&ix===i-1)):ix===i)})}
+
+const nx=()=>pf&&pf.flipNext(),pv=()=>pf&&pf.flipPrev();
+$('#next').onclick=$('#sr').onclick=nx;$('#prev').onclick=$('#sl').onclick=pv;
+$('#first').onclick=()=>{if(pf){pf.turnToPage(0);swish();update(0)}};
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){nx();e.preventDefault()}
+ if(e.key==='ArrowLeft'||e.key==='PageUp'){pv();e.preventDefault()}
+ if(e.key==='Home'){$('#first').click()}
+ if(e.key==='Escape')tray(false)});
+
+// miniaturas
+$('#thumbs').innerHTML=SEQ.map((n,i)=>n==='blank'?'':`<button class="th" data-i="${i}" aria-label="Ir a ${label(n)}"><span><img src="${TH(n)}" alt="" loading="lazy"></span>${label(n)}</button>`).join('');
+document.querySelectorAll('.th').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;pf.flip(i,'top');tray(false)});
+function tray(o){$('#tray').classList.toggle('open',o);$('#tray').setAttribute('aria-hidden',!o);$('#grid').setAttribute('aria-pressed',o);if(o){const c=document.querySelector('.th[aria-current=true]');c&&c.scrollIntoView({inline:'center',block:'nearest'});$('#close').focus()}}
+$('#grid').onclick=()=>tray(!$('#tray').classList.contains('open'));$('#close').onclick=()=>tray(false);
+
+// pantalla completa
+$('#fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('#fs').hidden=true}};
+if(!document.fullscreenEnabled)$('#fs').hidden=true;
+
+// sin conexión (misma app que el catálogo)
+if(document.documentElement.dataset.single!=='1'){try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

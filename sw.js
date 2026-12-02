@@ -1,5 +1,5 @@
 // Service worker: guarda todo el catálogo para usarlo sin conexión.
-const VERSION = 'sencico-v1';
+const VERSION = 'sencico-v2';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/three-r128.min.js', 'fonts/fonts.css',
@@ -8,6 +8,8 @@ const ASSETS = [
   'img/portada.jpg', 'img/redes-card.jpg', 'img/prod-card.jpg', 'img/redes.jpg', 'img/prod.jpg',
   'img/dual-redes.jpg', 'img/dual-prod.jpg', 'img/logo-sencico.png', 'img/logo-mvcs.png',
   'img/logo-peru-responde.png', 'img/logo-apoyo.png',
+  'libro.html', 'vendor/page-flip-2.0.7.js',
+  'libro/p-01.jpg', 'libro/t-01.jpg', 'libro/p-02.jpg', 'libro/t-02.jpg', 'libro/p-03.jpg', 'libro/t-03.jpg', 'libro/p-04.jpg', 'libro/t-04.jpg', 'libro/p-05.jpg', 'libro/t-05.jpg', 'libro/p-06.jpg', 'libro/t-06.jpg', 'libro/p-07.jpg', 'libro/t-07.jpg', 'libro/p-08.jpg', 'libro/t-08.jpg', 'libro/p-09.jpg', 'libro/t-09.jpg', 'libro/p-10.jpg', 'libro/t-10.jpg', 'libro/p-11.jpg', 'libro/t-11.jpg', 'libro/p-12.jpg', 'libro/t-12.jpg', 'libro/p-13.jpg', 'libro/t-13.jpg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {
@@ -22,8 +24,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Página: red primero (para recibir actualizaciones), caché si no hay conexión.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put('index.html', c)); return r; })
-      .catch(() => caches.match('index.html')));
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));
     return;
   }
   // Recursos: caché primero.
